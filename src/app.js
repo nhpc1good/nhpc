@@ -13,7 +13,7 @@ const {
 } = window.HeatPipelineData;
 
 let activeMenu = "facility";
-let selectedMetricId = assetMetrics[0].id;
+let activeMetricDetailId = null;
 let selectedFacilityId = facilities[0].id;
 let mapSearchText = "";
 let mapStatusFilter = "all";
@@ -32,7 +32,7 @@ function statusClass(status) {
 }
 
 function getSelectedMetric() {
-  return assetMetrics.find((metric) => metric.id === selectedMetricId) ?? assetMetrics[0];
+  return assetMetrics.find((metric) => metric.id === activeMetricDetailId) ?? assetMetrics[0];
 }
 
 function getSelectedFacility() {
@@ -100,9 +100,8 @@ function renderMetricCards() {
     <aside class="metric-rail" aria-label="시설물 요약">
       ${assetMetrics
         .map((metric) => {
-          const isSelected = metric.id === selectedMetricId;
           return `
-            <button class="metric-card ${statusClass(metric.status)} ${isSelected ? "is-selected" : ""}" data-metric-id="${escapeHtml(metric.id)}" aria-pressed="${isSelected ? "true" : "false"}">
+            <button class="metric-card ${statusClass(metric.status)}" data-metric-id="${escapeHtml(metric.id)}" aria-label="${escapeHtml(metric.label)} 상세 화면으로 이동">
               <span class="metric-label">${escapeHtml(metric.label)}</span>
               <strong>${escapeHtml(metric.value)}</strong>
               <small>${escapeHtml(metric.unit)}</small>
@@ -196,40 +195,58 @@ function renderMetricDetail() {
   const metric = getSelectedMetric();
 
   return `
-    <section class="detail-workspace">
-      <div class="detail-search">
-        <span>${escapeHtml(metric.searchTitle)}</span>
+    <section class="metric-detail-page">
+      <div class="metric-detail-top">
+        <button class="back-button" data-back-home type="button">← 메인화면</button>
+        <div>
+          <span>FACILITY DETAIL</span>
+          <h2>${escapeHtml(metric.label)} 상세 조회</h2>
+        </div>
       </div>
-      <div class="detail-layout">
-        <aside class="detail-side">
-          <h3>${escapeHtml(metric.detailTitle)}</h3>
-          <p>${escapeHtml(metric.label)} 기준 주요 현황을 관경, 구간, 상태별로 확인합니다.</p>
+
+      <div class="metric-detail-grid">
+        <aside class="metric-detail-rail">
+          <div class="metric-card ${statusClass(metric.status)} is-selected">
+            <span class="metric-label">${escapeHtml(metric.label)}</span>
+            <strong>${escapeHtml(metric.value)}</strong>
+            <small>${escapeHtml(metric.unit)}</small>
+          </div>
+          <section class="detail-side">
+            <h3>${escapeHtml(metric.detailTitle)}</h3>
+            <p>${escapeHtml(metric.label)} 기준 주요 현황을 관경, 구간, 상태별로 확인합니다.</p>
+          </section>
         </aside>
-        <section class="detail-table-panel">
-          <h3>${escapeHtml(metric.bodyTitle)}</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>구분</th>
-                <th>수량/위치</th>
-                <th>상태</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${metric.rows
-                .map(
-                  (row) => `
-                    <tr>
-                      <td>${escapeHtml(row[0])}</td>
-                      <td>${escapeHtml(row[1])}</td>
-                      <td><span class="table-status">${escapeHtml(row[2])}</span></td>
-                    </tr>
-                  `
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </section>
+
+        <main class="detail-workspace">
+          <div class="detail-search">
+            <span>${escapeHtml(metric.searchTitle)}</span>
+          </div>
+          <section class="detail-table-panel">
+            <h3>${escapeHtml(metric.bodyTitle)}</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>구분</th>
+                  <th>수량/위치</th>
+                  <th>상태</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${metric.rows
+                  .map(
+                    (row) => `
+                      <tr>
+                        <td>${escapeHtml(row[0])}</td>
+                        <td>${escapeHtml(row[1])}</td>
+                        <td><span class="table-status">${escapeHtml(row[2])}</span></td>
+                      </tr>
+                    `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </section>
+        </main>
       </div>
     </section>
   `;
@@ -245,7 +262,6 @@ function renderFacilityHome() {
           ${renderExcavationPanel()}
           ${renderSensorPanel()}
         </section>
-        ${renderMetricDetail()}
       </main>
     </section>
   `;
@@ -401,6 +417,7 @@ function renderDraftScreen(config) {
 }
 
 function renderActiveScreen() {
+  if (activeMenu === "facility" && activeMetricDetailId) return renderMetricDetail();
   if (activeMenu === "facility") return renderFacilityHome();
   if (activeMenu === "map") return renderMapWorkspace();
   if (activeMenu === "inspection") {
@@ -484,13 +501,21 @@ app.addEventListener("click", (event) => {
     const nextMenu = menuButton.dataset.menuId;
     if (!menuItems.some((item) => item.id === nextMenu)) return;
     activeMenu = nextMenu;
+    activeMetricDetailId = null;
+    render();
+    return;
+  }
+
+  const backButton = event.target.closest("[data-back-home]");
+  if (backButton) {
+    activeMetricDetailId = null;
     render();
     return;
   }
 
   const metricButton = event.target.closest("[data-metric-id]");
   if (metricButton) {
-    selectedMetricId = metricButton.dataset.metricId;
+    activeMetricDetailId = metricButton.dataset.metricId;
     render();
     return;
   }

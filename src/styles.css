@@ -234,6 +234,7 @@ button {
 
 .home-panel,
 .detail-workspace,
+.metric-detail-page,
 .panel,
 .draft-screen {
   border: 1px solid var(--line);
@@ -243,7 +244,7 @@ button {
 }
 
 .home-panel {
-  min-height: 310px;
+  min-height: calc(100vh - 230px);
   padding: 22px;
 }
 
@@ -395,6 +396,66 @@ button {
   margin: 5px 0;
   color: var(--muted);
   font-size: 13px;
+}
+
+.metric-detail-page {
+  padding: 20px;
+}
+
+.metric-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 74px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--line);
+}
+
+.metric-detail-top span {
+  display: block;
+  color: var(--orange);
+  font-size: 12px;
+  font-weight: 900;
+  text-align: right;
+}
+
+.metric-detail-top h2 {
+  margin: 4px 0 0;
+  font-size: 28px;
+}
+
+.back-button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--navy);
+  border-radius: 6px;
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 900;
+}
+
+.back-button:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.metric-detail-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 18px;
+  min-height: calc(100vh - 250px);
+}
+
+.metric-detail-rail {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+.metric-detail-rail .metric-card {
+  cursor: default;
 }
 
 .detail-workspace {
